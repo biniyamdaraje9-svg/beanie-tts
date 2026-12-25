@@ -12,8 +12,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.beanie.tts.tts.Voice
 import com.beanie.tts.ui.theme.BeanieColors
@@ -64,7 +62,6 @@ private fun SectionHeader(text: String) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 16.dp, bottom = 8.dp)
-            .semantics { contentDescription = "Language: $text" }
     )
 }
 
@@ -80,11 +77,6 @@ private fun VoiceRow(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clickable { onSelect() }
-            .semantics {
-                contentDescription = "${voice.name}, ${voice.gender}, " +
-                    (if (available) "ready" else "model pending, not available yet") +
-                    ". Tap to set as default ${voice.language} voice."
-            }
     ) {
         Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
             Text(
@@ -101,9 +93,7 @@ private fun VoiceRow(
         RadioButton(
             selected = isSelected,
             onClick = { onSelect() },
-            modifier = Modifier
-                .sizeIn(minWidth = 44.dp, minHeight = 44.dp)
-                .semantics { contentDescription = "Select ${voice.name} voice" }
+            modifier = Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp)
         )
     }
 }

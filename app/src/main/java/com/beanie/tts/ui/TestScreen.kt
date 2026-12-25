@@ -19,10 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.beanie.tts.tts.Voice
 import com.beanie.tts.ui.theme.BeanieColors
 
 @Composable
@@ -50,8 +47,7 @@ fun TestScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
             placeholder = { Text(text = "Type something to speak…") },
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .semantics { contentDescription = "Text to speak" },
+                .heightIn(min = 56.dp),
             singleLine = false,
             maxLines = 5
         )
@@ -73,7 +69,6 @@ fun TestScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 56.dp)
-                    .semantics { contentDescription = "Speak the entered text" }
             ) {
                 Text(text = if (speaking) "Speaking…" else "Speak")
             }
@@ -87,7 +82,6 @@ fun TestScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 56.dp)
-                    .semantics { contentDescription = "Stop speech immediately" }
             ) {
                 Text(text = "Stop")
             }

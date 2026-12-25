@@ -69,7 +69,6 @@ fun SettingsScreen(viewModel: BeanieViewModel, modifier: Modifier) {
                     .fillMaxWidth()
                     .sizeIn(minHeight = 52.dp)
                     .padding(vertical = 4.dp)
-                    .semantics { contentDescription = "Default voice for $name: ${voice?.name ?: "none"}" }
             ) {
                 Text(
                     text = name,

@@ -37,12 +37,11 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
             text = viewModel.status.value ?: "Ready",
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(bottom = 16.dp)
-                .semantics { contentDescription = "Engine status: ${viewModel.status.value}" }
         )
 
         // Offline status row.
         Row(modifier = Modifier.fillMaxWidth()) {
-            Surface(
+            androidx.compose.material3.Surface(
                 modifier = Modifier.sizeIn(minWidth = 120.dp, minHeight = 36.dp),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
                 color = BeanieColors.primaryContainer,
@@ -60,7 +59,7 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
             desc = "Open system Text-to-speech settings to select Beanie as the default engine"
         ) {
             try {
-                val intent = Intent(android.provider.Settings.ACTION_TEXT_TO_SPEECH_SETTINGS)
+                val intent = Intent(Settings.ACTION_TEXT_TO_SPEECH_SETTINGS)
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(intent)
             } catch (e: Exception) {
@@ -91,7 +90,6 @@ private fun accessibleButton(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .semantics { contentDescription = desc }
     ) {
         Text(text = label)
     }
