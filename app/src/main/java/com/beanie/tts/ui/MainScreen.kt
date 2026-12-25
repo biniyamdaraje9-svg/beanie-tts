@@ -5,7 +5,9 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
@@ -13,7 +15,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.beanie.tts.ui.theme.BeanieTheme
@@ -52,7 +53,7 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
         // Open the system Text-to-speech settings so the user can select Beanie.
         val openSettings = accessibleButton(
             label = "Open Android TTS settings",
-            contentDescription = "Open system Text-to-speech settings to select Beanie as the default engine"
+            desc = "Open system Text-to-speech settings to select Beanie as the default engine"
         ) {
             try {
                 val intent = Intent(Settings.ACTION_TEXT_TO_SPEECH_SETTINGS)
@@ -67,7 +68,7 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
 
         accessibleButton(
             label = "Speak sample",
-            contentDescription = "Speak a sample sentence using the selected English voice"
+            desc = "Speak a sample sentence using the selected English voice"
         ) {
             player.speak(context, sample, viewModel.rate.value, viewModel.pitch.value)
         }
@@ -78,7 +79,7 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
 @Composable
 private fun accessibleButton(
     label: String,
-    contentDescription: String,
+    desc: String,
     onClick: () -> Unit
 ) {
     Button(
@@ -86,7 +87,7 @@ private fun accessibleButton(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .semantics { contentDescription = contentDescription }
+            .semantics { contentDescription = desc }
     ) {
         Text(text = label)
     }
