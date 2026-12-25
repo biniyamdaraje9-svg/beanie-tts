@@ -29,10 +29,9 @@ enum class Screen { Home, Voices, Settings, Test }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BeanieApp() {
+fun BeanieApp(viewModel: BeanieViewModel) {
     var screen by mutableStateOf(Screen.Home)
     val player = SpeechPlayer()
-    val viewModel: BeanieViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 
     BeanieTheme(darkTheme = false) {
         Scaffold(

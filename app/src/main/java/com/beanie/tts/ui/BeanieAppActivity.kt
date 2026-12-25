@@ -11,10 +11,11 @@ import com.beanie.tts.ui.theme.BeanieTheme
 class BeanieAppActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val viewModel = BeanieViewModel(application)
         setContent {
             BeanieTheme(darkTheme = false) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    BeanieApp()
+                    BeanieApp(viewModel)
                 }
             }
         }
