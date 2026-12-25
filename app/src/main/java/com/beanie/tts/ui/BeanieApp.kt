@@ -1,6 +1,7 @@
 package com.beanie.tts.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -11,7 +12,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -21,8 +21,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageVector
 import androidx.compose.ui.unit.dp
 import com.beanie.tts.ui.theme.BeanieColors
 import com.beanie.tts.ui.theme.BeanieTheme
@@ -53,9 +51,8 @@ fun BeanieApp() {
                     .padding(padding)
             ) {
                 // Navigation row
-                androidx.compose.foundation.layout.Row(
-                    modifier = androidx.compose.foundation.layout.RowScope
-                        .Modifier
+                Row(
+                    modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 16.dp)
                 ) {
@@ -101,17 +98,15 @@ fun BeanieApp() {
 private fun NavButton(
     selected: Boolean,
     onClick: () -> Unit,
-    icon: ImageVector,
+    icon: Any,
     label: String
 ) {
-    androidx.compose.foundation.layout.Column(
+    Column(
         modifier = Modifier
-            .weight(1f)
-            .clickable { onClick() }
             .padding(vertical = 8.dp)
     ) {
         Icon(
-            imageVector = icon,
+            imageVector = icon as androidx.compose.ui.graphics.vector.ImageVector,
             contentDescription = label,
             tint = if (selected) BeanieColors.primary else androidx.compose.ui.graphics.Color.Unspecified
         )
