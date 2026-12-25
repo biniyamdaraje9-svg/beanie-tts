@@ -27,7 +27,7 @@ class BeanieTtsService : TextToSpeechService() {
         return engine.isLanguageAvailable(locale)
     }
 
-    override fun onSpeak(text: String?, params: Bundle?, callback: android.speech.tts.TextToSpeechService.Callback?) {
+    override fun onSpeak(text: String?, params: Bundle?, callback: TextToSpeechService.Callback?) {
         Log.d("BeanieTtsService", "onSpeak len=${text?.length}")
         engine.speak(text ?: "", params ?: Bundle(), callback ?: throw IllegalStateException("callback is null"))
     }
