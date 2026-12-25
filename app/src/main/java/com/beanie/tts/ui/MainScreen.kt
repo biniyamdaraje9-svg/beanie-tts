@@ -2,7 +2,6 @@ package com.beanie.tts.ui
 
 import android.content.Context
 import android.content.Intent
-import android.provider.Settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,7 +58,7 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
             desc = "Open system Text-to-speech settings to select Beanie as the default engine"
         ) {
             try {
-                val intent = Intent(Settings.ACTION_TEXT_TO_SPEECH_SETTINGS)
+                val intent = Intent("com.android.settings.TTS_SETTINGS")
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(intent)
             } catch (e: Exception) {

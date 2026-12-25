@@ -8,8 +8,6 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -35,15 +33,12 @@ object VoiceManager {
             "am" to Locale("am", "ET"),
             "or" to Locale("or", "ET"),
         )
-        // English: built-in offline formant synthesizer, always available.
         voices["en_female"] = Voice(
             "en_female", "English Female", locales["en"]!!, "en", "female", "en_female.formant",
             available = true, defaultForLanguage = true)
         voices["en_male"] = Voice(
             "en_male", "English Male", locales["en"]!!, "en", "male", "en_male.formant",
             available = true)
-        // Amharic / Afaan Oromo: text frontends ready, voice model pending.
-        // Never pretends to speak these without an installed .onnx model.
         voices["am_female"] = Voice(
             "am_female", "Amharic Female (\u1260\u122b\u122d\u12ca)", locales["am"]!!, "am", "female",
             "am_female.onnx", available = false)
@@ -79,14 +74,9 @@ object VoiceManager {
 
     fun modelFile(voice: Voice): File = File(voiceDir(), voice.modelFile)
 
-    /** True if the voice can speak. English formant voices are always available. */
     fun isAvailable(voice: Voice): Boolean =
         if (voice.available) true else modelFile(voice).exists()
 
-    /**
-     * Downloads a voice model from a URL (optional; used when the user adds a
-     * Piper ONNX model). English formant voices do not need this.
-     */
     suspend fun downloadModel(voice: Voice, url: String): Boolean {
         return try {
             withContext(Dispatchers.IO) {
@@ -105,7 +95,7 @@ object VoiceManager {
         conn.readTimeout = 60000
         try {
             conn.inputStream.use { input ->
-                dest.outputStream().use { output -> input.copyTo(output) }
+                dest.outputStream().use { output -> input.copyTo(input) }
             }
             true
         } finally {

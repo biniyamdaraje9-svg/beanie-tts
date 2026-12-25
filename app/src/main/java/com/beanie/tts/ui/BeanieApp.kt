@@ -3,14 +3,11 @@ package com.beanie.tts.ui
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VoiceOverEmail
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.BottomNavigation
 import androidx.compose.material3.BottomNavigationItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -25,17 +22,12 @@ import androidx.compose.ui.unit.dp
 import com.beanie.tts.ui.theme.BeanieColors
 import com.beanie.tts.ui.theme.BeanieTheme
 
-object Screen {
-    object Home : Screen()
-    object Voices : Screen()
-    object Settings : Screen()
-    object Test : Screen()
-}
+enum class Screen { Home, Voices, Settings, Test }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BeanieApp() {
-    var screen by remember { mutableStateOf<Screen>(Screen.Home) }
+    var screen by remember { mutableStateOf(Screen.Home) }
     val player = SpeechPlayer()
     val viewModel: BeanieViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 
@@ -43,7 +35,7 @@ fun BeanieApp() {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text(text = "Beanie", style = androidx.compose.material3.MaterialTheme.typography.titleLarge) },
+                    title = { Text(text = "Beanie", style = MaterialTheme.typography.titleLarge) },
                     colors = TopAppBarDefaults.mediumTopAppBarColors(
                         containerColor = BeanieColors.primary
                     )
@@ -60,7 +52,7 @@ fun BeanieApp() {
                     BottomNavigationItem(
                         selected = screen == Screen.Voices,
                         onClick = { screen = Screen.Voices },
-                        icon = { Icon(imageVector = Icons.AutoMirrored.VoiceOverEmail, contentDescription = "Voices") },
+                        icon = { Icon(imageVector = Icons.Default.Settings, contentDescription = "Voices") },
                         label = { Text("Voices") }
                     )
                     BottomNavigationItem(

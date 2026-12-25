@@ -8,16 +8,6 @@ import kotlin.math.PI
 import kotlin.math.sin
 import java.util.concurrent.atomic.AtomicBoolean
 
-/**
- * Dependency-free offline formant synthesizer.
- *
- * Generates real 16-bit mono PCM from a phoneme stream using a harmonic source
- * shaped by vowel formants, plus noise for unvoiced consonants. It needs no
- * voice model, works immediately, and is lightweight enough for 2 GB RAM phones.
- *
- * Quality: intelligible but clearly synthetic. For natural neural voices, swap
- * in a Piper ONNX model via [PiperOnnxSynthesizer] (see README).
- */
 class FormantSynthesizer : Synthesizer {
     override val sampleRate: Int = 16000
     override val language: String = "en"
@@ -39,7 +29,7 @@ class FormantSynthesizer : Synthesizer {
         val voice = currentVoice
         val baseF0 = when (voice?.gender) {
             "female" -> 210f
-            else -> 120f // male default
+            else -> 120f
         }
         val f0 = baseF0 * pitch.coerceIn(0.5f, 2.0f)
         val speed = rate.coerceIn(0.5f, 2.0f)
@@ -77,7 +67,6 @@ class FormantSynthesizer : Synthesizer {
         for (i in 0 until numSamples) {
             if (stopRequested.get()) break
 
-            // ADSR-ish envelope.
             env = when {
                 i < attack -> i.toFloat() / attack
                 i > numSamples - release -> (numSamples - i).toFloat() / release
@@ -88,7 +77,6 @@ class FormantSynthesizer : Synthesizer {
             var sample = 0f
 
             if (voiced) {
-                // Harmonic source shaped by three formant resonances.
                 var sum = 0f
                 val harmonics = min(16, sampleRate / (2 * f0.toInt().coerceAtLeast(1)))
                 for (h in 1..harmonics) {
@@ -98,33 +86,31 @@ class FormantSynthesizer : Synthesizer {
                 }
                 sample = sum / harmonics.coerceAtLeast(1)
             } else {
-                // Unvoiced: filtered noise burst.
-                val noise = (Math.random() - 0.5) * 2.0f
+                val noise = ((Math.random() - 0.5) * 2.0).toFloat()
                 sample = noise * resonance(3000f, p.f1, p.f2, p.f3) * 0.35f
             }
 
             sample *= env * 0.5f
-            samples.add((sample * Short.MAX_VALUE.toFloat()).coerceIn(-1f, 1f).toShort())
+            val sampleInt = (sample * Short.MAX_VALUE.toFloat()).coerceIn(-1f, 1f).toInt()
+            samples.add(sampleInt.toShort())
         }
         return samples
     }
 
-    /** Sum of three resonant peaks (formants). */
     private fun resonance(f: Float, f1: Float, f2: Float, f3: Float): Float {
         var r = 0f
         for (fn in listOf(f1, f2, f3)) {
             if (fn > 0) {
-                val bw = fn * 0.12f // bandwidth ~12% of centre
-                r += 1.0f / (1.0f + ((f - fn) / bw).pow(2))
+                val bw = fn * 0.12f
+                val ratio = (f - fn) / bw
+                r += 1.0f / (1.0f + ratio * ratio)
             }
         }
         return r.coerceIn(0f, 3f)
     }
 
-    /** Spectral tilt: higher harmonics quieter. */
     private fun harmonicWeight(h: Int): Float = 1.0f / h
 
     private fun Int.coerceAtLeast(min: Int): Int = if (this < min) min else this
     private fun Float.coerceAtLeast(min: Float): Float = if (this < min) min else this
-    private fun Float.pow(exp: Float): Float = kotlin.math.pow(this.toDouble(), exp.toDouble()).toFloat()
 }
