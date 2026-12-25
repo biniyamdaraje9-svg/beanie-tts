@@ -6,8 +6,6 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.speech.tts.TextToSpeech
-import android.speech.tts.TextToSpeech.Engine
 import android.util.Log
 import com.beanie.tts.language.EnglishG2P
 import com.beanie.tts.language.EnglishProcessor
@@ -47,23 +45,23 @@ class BeanieEngine {
     fun loadLanguage(locale: Locale): Int {
         currentLocale = locale
         val language = locale.language.lowercase()
-        val synth = synths[language] ?: return TextToSpeech.LANG_NOT_SUPPORTED
-        if (!synth.isReady) return TextToSpeech.LANG_MISSING_DATA
-        val voice = VoiceManager.defaultVoice(language) ?: return TextToSpeech.LANG_MISSING_DATA
-        if (!VoiceManager.isAvailable(voice)) return TextToSpeech.LANG_MISSING_DATA
-        return TextToSpeech.LANG_SUCCESS
+        val synth = synths[language] ?: return 1
+        if (!synth.isReady) return 2
+        val voice = VoiceManager.defaultVoice(language) ?: return 2
+        if (!VoiceManager.isAvailable(voice)) return 2
+        return 0
     }
 
     fun isLanguageAvailable(locale: Locale): Int {
         val language = locale.language.lowercase()
-        val synth = synths[language] ?: return TextToSpeech.LANG_NOT_SUPPORTED
-        return if (synth.isReady) TextToSpeech.LANG_AVAILABLE else TextToSpeech.LANG_MISSING_DATA
+        val synth = synths[language] ?: return -1
+        return if (synth.isReady) 0 else 2
     }
 
     fun speak(text: String, params: Bundle) {
-        val utteranceId = params.getString(Engine.Key_PARAM_UTTERANCE_ID)
-        val rate = params.getFloat(Engine.Key_PARAM_RATE, 1.0f)
-        val pitch = params.getFloat(Engine.Key_PARAM_PITCH, 1.0f)
+        val utteranceId = params.getString("android.speech.extra.UTTERANCE_ID")
+        val rate = params.getFloat("android.speech.extra.RATE", 1.0f)
+        val pitch = params.getFloat("android.speech.extra.PITCH", 1.0f)
         val language = currentLocale?.language?.lowercase() ?: "en"
 
         val synth = synths[language]
