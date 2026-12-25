@@ -32,7 +32,9 @@ jobs:
 
       - name: Build debug APK
         working-directory: zema-reader
-        run: gradle assembleDebug --no-daemon
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          gradle assembleDebug --no-daemon
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
