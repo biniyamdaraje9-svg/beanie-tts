@@ -2,9 +2,7 @@ package com.beanie.tts.tts
 
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
-import android.speech.tts.TextToSpeech.Engine
 import android.speech.tts.TextToSpeechService
-import android.speech.tts.TextToSpeechService.Callback
 import android.util.Log
 import java.util.Locale
 
@@ -29,7 +27,7 @@ class BeanieTtsService : TextToSpeechService() {
         return engine.isLanguageAvailable(locale)
     }
 
-    override fun onSpeak(text: String?, params: Bundle?, callback: Callback?) {
+    override fun onSpeak(text: String?, params: Bundle?, callback: android.speech.tts.TextToSpeechService.Callback?) {
         Log.d("BeanieTtsService", "onSpeak len=${text?.length}")
         engine.speak(text ?: "", params ?: Bundle(), callback ?: throw IllegalStateException("callback is null"))
     }

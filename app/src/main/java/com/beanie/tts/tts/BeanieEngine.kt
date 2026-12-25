@@ -9,7 +9,6 @@ import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.TextToSpeech.Engine
 import android.speech.tts.TextToSpeechService
-import android.speech.tts.TextToSpeechService.Callback
 import android.util.Log
 import com.beanie.tts.language.EnglishG2P
 import com.beanie.tts.language.EnglishProcessor
@@ -31,7 +30,7 @@ class BeanieEngine {
     private var speaking = false
 
     @Volatile private var currentLocale: Locale? = null
-    @Volatile private var currentCallback: Callback? = null
+    @Volatile private var currentCallback: android.speech.tts.TextToSpeechService.Callback? = null
     @Volatile private var currentUtteranceId: String? = null
 
     private val processors = mapOf(
@@ -63,7 +62,7 @@ class BeanieEngine {
         return if (synth.isReady) TextToSpeech.LANG_AVAILABLE else TextToSpeech.LANG_MISSING_DATA
     }
 
-    fun speak(text: String, params: Bundle, callback: Callback) {
+    fun speak(text: String, params: Bundle, callback: android.speech.tts.TextToSpeechService.Callback) {
         val utteranceId = params.getString(Engine.Key_PARAM_UTTERANCE_ID)
         val rate = params.getFloat(Engine.Key_PARAM_RATE, 1.0f)
         val pitch = params.getFloat(Engine.Key_PARAM_PITCH, 1.0f)
@@ -132,7 +131,7 @@ class BeanieEngine {
     fun isSpeaking(): Boolean = speaking
 
     private fun feedAudio(
-        callback: Callback,
+        callback: android.speech.tts.TextToSpeechService.Callback,
         pcm: ShortArray,
         sampleRate: Int,
         utteranceId: String?

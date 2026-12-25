@@ -1,10 +1,5 @@
 package com.beanie.tts.language
 
-/**
- * Tiny rule-based English grapheme-to-phoneme front end.
- * Produces a stream of [Phoneme] with formants for the offline synthesizer.
- * Not perfect, but sufficient for intelligible, fully offline synthesis.
- */
 object EnglishG2P {
     private val VOWELS = mapOf(
         'a' to Phoneme("AH", true, 570f, 1180f, 2490f, 110f),
@@ -42,10 +37,11 @@ object EnglishG2P {
         val result = mutableListOf<Phoneme>()
         val lower = text.lowercase()
         for (ch in lower) {
-            when {
-                ch.isDigit() -> result.add(Phoneme("NUM", true, 300f, 900f, 2500f, 120f))
-                ch == ' ' -> result.add(Phoneme("SP", false, 0f, 0f, 0f, 70f))
+            when (ch) {
+                ' ' -> result.add(Phoneme("SP", false, 0f, 0f, 0f, 70f))
                 ',', '.', '!', '?', ';', ':' -> result.add(Phoneme("PAUSE", false, 0f, 0f, 0f, 220f))
+                '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' ->
+                    result.add(Phoneme("NUM", true, 300f, 900f, 2500f, 120f))
                 else -> {
                     val p = VOWELS[ch] ?: CONSONANTS[ch] ?: Phoneme("XX", true, 500f, 1000f, 2500f, 80f)
                     result.add(p)
