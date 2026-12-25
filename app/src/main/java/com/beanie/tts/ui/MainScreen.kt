@@ -34,7 +34,7 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
             modifier = Modifier.padding(bottom = 4.dp)
         )
         Text(
-            text = viewModel.status.value,
+            text = viewModel.status.value ?: "Ready",
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(bottom = 16.dp)
                 .semantics { contentDescription = "Engine status: ${viewModel.status.value}" }
@@ -74,7 +74,7 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
             label = "Speak sample",
             desc = "Speak a sample sentence using the selected English voice"
         ) {
-            player.speak(context, sample, viewModel.rate ?: 1.0f, viewModel.pitch ?: 1.0f)
+            player.speak(context, sample, viewModel.rate.value ?: 1.0f, viewModel.pitch.value ?: 1.0f)
         }
     }
 }

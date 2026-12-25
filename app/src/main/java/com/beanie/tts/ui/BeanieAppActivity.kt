@@ -3,6 +3,7 @@ package com.beanie.tts.ui
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import com.beanie.tts.ui.theme.BeanieTheme
 
@@ -11,7 +12,7 @@ class BeanieAppActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             BeanieTheme(darkTheme = false) {
-                Surface(modifier = androidx.compose.ui.Modifier.fillMaxSize()) {
+                Surface(modifier = Modifier.fillMaxSize()) {
                     BeanieApp()
                 }
             }

@@ -66,7 +66,7 @@ fun TestScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
                 onClick = {
                     if (text.isBlank()) return@Button
                     speaking = true
-                    player.speak(context, text, viewModel.rate ?: 1.0f, viewModel.pitch ?: 1.0f)
+                    player.speak(context, text, viewModel.rate.value ?: 1.0f, viewModel.pitch.value ?: 1.0f)
                     speaking = false
                 },
                 enabled = !speaking && text.isNotBlank(),
