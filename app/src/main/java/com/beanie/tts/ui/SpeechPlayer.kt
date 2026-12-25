@@ -8,6 +8,7 @@ import com.beanie.tts.tts.FormantSynthesizer
 import com.beanie.tts.tts.Voice
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.min
 
 /**
  * Plays PCM audio for the app's own screens (Home sample, Test screen).
