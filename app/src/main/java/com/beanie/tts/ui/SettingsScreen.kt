@@ -32,25 +32,25 @@ fun SettingsScreen(viewModel: BeanieViewModel, modifier: Modifier) {
         )
 
         Slider(
-            value = viewModel.rate.value,
+            value = viewModel.rate ?: 1.0f,
             onValueChange = { viewModel.setRate(it) },
             valueRange = 0.5f..2.0f,
             modifier = Modifier.fillMaxWidth()
         )
         Text(
-            text = "Speech rate: ${"%.1f".format(viewModel.rate.value)}",
+            text = "Speech rate: ${"%.1f".format(viewModel.rate ?: 1.0f)}",
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = 4.dp, bottom = 16.dp)
         )
 
         Slider(
-            value = viewModel.pitch.value,
+            value = viewModel.pitch ?: 1.0f,
             onValueChange = { viewModel.setPitch(it) },
             valueRange = 0.5f..2.0f,
             modifier = Modifier.fillMaxWidth()
         )
         Text(
-            text = "Pitch: ${"%.1f".format(viewModel.pitch.value)}",
+            text = "Pitch: ${"%.1f".format(viewModel.pitch ?: 1.0f)}",
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = 4.dp, bottom = 20.dp)
         )

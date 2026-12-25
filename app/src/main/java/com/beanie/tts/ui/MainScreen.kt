@@ -74,7 +74,7 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
             label = "Speak sample",
             desc = "Speak a sample sentence using the selected English voice"
         ) {
-            player.speak(context, sample, viewModel.rate.value, viewModel.pitch.value)
+            player.speak(context, sample, viewModel.rate ?: 1.0f, viewModel.pitch ?: 1.0f)
         }
     }
 }
