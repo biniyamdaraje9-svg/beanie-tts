@@ -5,6 +5,7 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,12 +40,13 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
                 .semantics { contentDescription = "Engine status: ${viewModel.status.value}" }
         )
 
-        // Offline status chip.
+        // Offline status row.
         Row(modifier = Modifier.fillMaxWidth()) {
-            Chip(
-                onClick = null,
+            Surface(
                 modifier = Modifier.sizeIn(minWidth = 120.dp, minHeight = 36.dp),
-                colors = ChipDefaults.colors(containerColor = BeanieColors.primaryContainer)
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                color = BeanieColors.primaryContainer,
+                contentColor = BeanieColors.onPrimaryContainer
             ) {
                 Text(text = "Fully offline", style = MaterialTheme.typography.labelLarge)
             }
@@ -53,12 +55,12 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
         Spacer(modifier = Modifier.height(20.dp))
 
         // Open the system Text-to-speech settings so the user can select Beanie.
-        val openSettings = accessibleButton(
+        accessibleButton(
             label = "Open Android TTS settings",
             desc = "Open system Text-to-speech settings to select Beanie as the default engine"
         ) {
             try {
-                val intent = Intent(Settings.ACTION_TEXT_TO_SPEECH_SETTINGS)
+                val intent = Intent(android.provider.Settings.ACTION_TEXT_TO_SPEECH_SETTINGS)
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(intent)
             } catch (e: Exception) {

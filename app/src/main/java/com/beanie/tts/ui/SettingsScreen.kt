@@ -35,9 +35,7 @@ fun SettingsScreen(viewModel: BeanieViewModel, modifier: Modifier) {
             value = viewModel.rate.value,
             onValueChange = { viewModel.setRate(it) },
             valueRange = 0.5f..2.0f,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { contentDescription = "Speech rate, currently ${"%.1f".format(viewModel.rate.value)} times normal" }
+            modifier = Modifier.fillMaxWidth()
         )
         Text(
             text = "Speech rate: ${"%.1f".format(viewModel.rate.value)}",
@@ -49,9 +47,7 @@ fun SettingsScreen(viewModel: BeanieViewModel, modifier: Modifier) {
             value = viewModel.pitch.value,
             onValueChange = { viewModel.setPitch(it) },
             valueRange = 0.5f..2.0f,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { contentDescription = "Pitch, currently ${"%.1f".format(viewModel.pitch.value)}" }
+            modifier = Modifier.fillMaxWidth()
         )
         Text(
             text = "Pitch: ${"%.1f".format(viewModel.pitch.value)}",

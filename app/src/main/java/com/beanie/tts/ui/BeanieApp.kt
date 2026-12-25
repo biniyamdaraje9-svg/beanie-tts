@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.beanie.tts.ui.theme.BeanieColors
 import com.beanie.tts.ui.theme.BeanieTheme
 
 sealed object Screen {
@@ -34,7 +35,7 @@ fun BeanieApp() {
                 TopAppBar(
                     title = { Text(text = "Beanie", style = MaterialTheme.typography.titleLarge) },
                     colors = TopAppBarDefaults.mediumTopAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary
+                        containerColor = BeanieColors.primary
                     )
                 )
             },
