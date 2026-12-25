@@ -70,7 +70,7 @@ class SpeechPlayer {
     private fun shortsToBytes(shorts: ShortArray): ByteArray {
         val bytes = ByteArray(shorts.size * 2)
         for (i in shorts.indices) {
-            val v = shorts[i]
+            val v = shorts[i].toInt()
             bytes[i * 2] = (v shr 8 and 0xFF).toByte()
             bytes[i * 2 + 1] = (v and 0xFF).toByte()
         }

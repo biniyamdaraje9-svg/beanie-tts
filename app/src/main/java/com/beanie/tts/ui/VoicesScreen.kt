@@ -41,12 +41,14 @@ fun VoicesScreen(viewModel: BeanieViewModel, modifier: Modifier) {
             items(languages, key = { it.first }) { (code, name) ->
                 SectionHeader(text = name)
                 val voices = viewModel.voices.filter { it.language == code }
-                items(voices, key = { it.id }) { voice ->
-                    VoiceRow(
-                        voice = voice,
-                        isSelected = viewModel.defaultVoice(code)?.id == voice.id,
-                        onSelect = { viewModel.setDefaultVoice(code, voice.id) }
-                    )
+                Column(Modifier.fillMaxWidth()) {
+                    voices.forEach { voice ->
+                        VoiceRow(
+                            voice = voice,
+                            isSelected = viewModel.defaultVoice(code)?.id == voice.id,
+                            onSelect = { viewModel.setDefaultVoice(code, voice.id) }
+                        )
+                    }
                 }
             }
         }
