@@ -1,0 +1,13 @@
+<resources>
+    <color name="primary">#6366F1</color>
+    <color name="primary_dark">#4F46E5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_dark">#111827</color>
+    <color name="on_surface">#111827</color>
+    <color name="on_surface_dark">#F3F4F6</color>
+    <color name="border">#E5E7EB</color>
+    <color name="border_dark">#374151</color>
+    <color name="success">#15803D</color>
+    <color name="warning">#B45309</color>
+    <color name="danger">#DC2626</color>
+</resources>

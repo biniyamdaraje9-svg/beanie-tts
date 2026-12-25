@@ -1,0 +1,56 @@
+<resources>
+    <string name="app_name">Beanie</string>
+
+    <!-- Home -->
+    <string name="home_title">Beanie</string>
+    <string name="engine_status_label">Engine status</string>
+    <string name="status_ready">Ready \u2014 English voices loaded</string>
+    <string name="status_models_missing">Voice models not found \u2014 see Settings</string>
+    <string name="status_offline">Fully offline</string>
+    <string name="open_tts_settings">Open Android TTS settings</string>
+    <string name="speak_sample">Speak sample</string>
+    <string name="sample_text">Hello. Beanie is your offline text-to-speech engine. English male and female voices are ready.</string>
+
+    <!-- Voices -->
+    <string name="voices_title">Voices</string>
+    <string name="language_english">English</string>
+    <string name="language_amharic">Amharic (\u1260\u122b\u122d\u12ca)</string>
+    <string name="language_oromo">Afaan Oromo</string>
+    <string name="voice_male">Male</string>
+    <string name="voice_female">Female</string>
+    <string name="voice_ready">Ready</string>
+    <string name="voice_model_pending">Model pending \u2014 not available yet</string>
+    <string name="voice_downloading">Downloading model\u2026</string>
+    <string name="voice_download_failed">Download failed</string>
+    <string name="voice_select">Select</string>
+    <string name="voice_default">Default voice</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="speech_rate">Speech rate</string>
+    <string name="speech_rate_summary">Faster or slower speech</string>
+    <string name="pitch">Pitch</string>
+    <string name="pitch_summary">Higher or lower voice</string>
+    <string name="default_voice">Default voice</string>
+    <string name="offline_synthesis">Offline synthesis</string>
+    <string name="offline_synthesis_summary">No internet required after models are installed</string>
+    <string name="about">About Beanie</string>
+    <string name="about_text">Beanie is a free, fully offline text-to-speech engine built for blind and low-vision users. English voices work immediately. Amharic and Afaan Oromo need voice models to be added.</string>
+
+    <!-- Test -->
+    <string name="test_title">Test</string>
+    <string name="test_hint">Type something to speak\u2026</string>
+    <string name="speak_button">Speak</string>
+    <string name="stop_button">Stop</string>
+    <string name="speaking">Speaking\u2026</string>
+    <string name="stopped">Stopped</string>
+    <string name="enter_text">Please enter some text first.</string>
+
+    <!-- Accessibility -->
+    <string name="content_desc_engine_status">Engine status indicator</string>
+    <string name="content_desc_voice_selector">Voice selector</string>
+    <string name="content_desc_rate_slider">Speech rate slider</string>
+    <string name="content_desc_pitch_slider">Pitch slider</string>
+    <string name="content_desc_speak_button">Speak button</string>
+    <string name="content_desc_stop_button">Stop button</string>
+</resources>

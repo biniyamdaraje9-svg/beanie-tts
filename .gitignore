@@ -1,0 +1,25 @@
+# Built application files
+*.apk
+*.aab
+
+# Gradle
+.gradle/
+build/
+
+# Android
+*.class
+*.apk
+local.properties
+*.iml
+.idea/
+
+# Keystore
+*.jks
+*.keystore
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Voice models downloaded at runtime (large, user-specific)
+app/src/main/assets/voices/*.onnx

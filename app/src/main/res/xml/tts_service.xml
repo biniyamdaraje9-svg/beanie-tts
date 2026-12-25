@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tts-engine xmlns:android="http://schemas.android.com/apk/res/android">
+    <language iso="en-US" />
+    <language iso="en-GB" />
+    <language iso="en" />
+    <language iso="am-ET" />
+    <language iso="am" />
+    <language iso="or-ET" />
+    <language iso="om" />
+    <feature name="tts-engine" />
+    <feature name="tts-engine-offline" />
+</tts-engine>

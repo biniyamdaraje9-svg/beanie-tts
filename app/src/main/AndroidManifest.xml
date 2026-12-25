@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.beanie.tts">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Beanie"
+        android:usesCleartextTraffic="true">
+
+        <activity
+            android:name=".ui.BeanieAppActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Beanie"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Beanie offline TTS engine. Bindable by the system TTS settings. -->
+        <service
+            android:name=".tts.BeanieTtsService"
+            android:permission="android.permission.BIND_TEXT_TO_SPEECH_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.TextToSpeechService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.speech.tts"
+                android:resource="@xml/tts_service" />
+        </service>
+
+        <!-- Engine settings screen (also reachable from the launcher app). -->
+        <activity
+            android:name=".tts.TtsSettingsActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Beanie" />
+
+    </application>
+
+</manifest>

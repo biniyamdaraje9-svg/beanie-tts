@@ -1,0 +1,87 @@
+package com.beanie.tts.ui
+
+import android.content.Context
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.beanie.tts.tts.Voice
+
+@Composable
+fun TestScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modifier) {
+    val context: Context = LocalContext.current
+    var text by remember { mutableStateOf("") }
+    var speaking by remember { mutableStateOf(false) }
+
+    Column(modifier = modifier) {
+        Text(
+            text = "Test",
+            style = MaterialTheme.typography.displaySmall,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        Text(
+            text = "Type text and press Speak to hear the selected English voice.",
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(bottom = 16.dp)
+        )
+
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            label = { Text(text = "Text to speak") },
+            placeholder = { Text(text = "Type something to speak…") },
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .semantics { contentDescription = "Text to speak" },
+            singleLine = false,
+            maxLines = 5
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        ) {
+            Button(
+                onClick = {
+                    if (text.isBlank()) return@Button
+                    speaking = true
+                    player.speak(context, text, viewModel.rate.value, viewModel.pitch.value)
+                    speaking = false
+                },
+                enabled = !speaking && text.isNotBlank(),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 56.dp)
+                    .semantics { contentDescription = "Speak the entered text" }
+            ) {
+                Text(text = if (speaking) "Speaking…" else "Speak")
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Button(
+                onClick = {
+                    player.stop()
+                    speaking = false
+                },
+                enabled = speaking,
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 56.dp)
+                    .semantics { contentDescription = "Stop speech immediately" }
+            ) {
+                Text(text = "Stop")
+            }
+        }
+    }
+}

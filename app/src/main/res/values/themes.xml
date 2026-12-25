@@ -1,0 +1,23 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base theme. -->
+    <style name="Theme.Beanie" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">#6366F1</item>
+        <item name="android:colorPrimaryDark">#4F46E5</item>
+        <item name="android:colorAccent">#6366F1</item>
+        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="android:textColorPrimary">#111827</item>
+        <item name="android:textColorSecondary">#4B5563</item>
+        <item name="android:colorBackground">#FFFFFF</item>
+    </style>
+
+    <!-- Dark theme for high contrast / low vision support. -->
+    <style name="Theme.Beanie.Dark" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#818CF8</item>
+        <item name="android:colorPrimaryDark">#4F46E5</item>
+        <item name="android:colorAccent">#818CF8</item>
+        <item name="android:windowBackground">#0B0B0D</item>
+        <item name="android:textColorPrimary">#F3F4F6</item>
+        <item name="android:textColorSecondary">#9CA3AF</item>
+        <item name="android:colorBackground">#0B0B0D</item>
+    </style>
+</resources>
