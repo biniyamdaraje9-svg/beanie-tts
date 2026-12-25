@@ -95,7 +95,7 @@ object VoiceManager {
         conn.readTimeout = 60000
         try {
             conn.inputStream.use { input ->
-                dest.outputStream().use { output -> input.copyTo(input) }
+                dest.outputStream().use { output -> input.copyTo(output) }
             }
             true
         } finally {

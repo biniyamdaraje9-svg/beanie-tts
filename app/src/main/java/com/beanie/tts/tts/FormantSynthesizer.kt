@@ -1,11 +1,6 @@
 package com.beanie.tts.tts
 
 import com.beanie.tts.language.Phoneme
-import kotlin.math.cos
-import kotlin.math.exp
-import kotlin.math.min
-import kotlin.math.PI
-import kotlin.math.sin
 import java.util.concurrent.atomic.AtomicBoolean
 
 class FormantSynthesizer : Synthesizer {
@@ -57,9 +52,9 @@ class FormantSynthesizer : Synthesizer {
 
     private fun renderPhoneme(p: Phoneme, f0: Float, speed: Float): List<Short> {
         val durationMs = (p.durationMs / speed).coerceIn(30f, 400f)
-        val numSamples = maxOf(1, (durationMs / 1000.0 * sampleRate).toInt())
-        val attack = maxOf(1, (numSamples * 0.10).toInt())
-        val release = maxOf(1, (numSamples * 0.25).toInt())
+        val numSamples = maxOf(1, (durationMs.toDouble() / 1000.0 * sampleRate).toInt())
+        val attack = maxOf(1, (numSamples.toDouble() * 0.10).toInt())
+        val release = maxOf(1, (numSamples.toDouble() * 0.25).toInt())
         val voiced = p.voiced && p.f1 > 0
         val samples = mutableListOf<Short>()
 
@@ -73,7 +68,6 @@ class FormantSynthesizer : Synthesizer {
                 else -> 1f
             }
 
-            val t = i.toFloat() / sampleRate
             var sample = 0f
 
             if (voiced) {
@@ -81,10 +75,10 @@ class FormantSynthesizer : Synthesizer {
                 val harmonics = min(16, sampleRate / (2 * f0.toInt().coerceAtLeast(1)))
                 for (h in 1..harmonics) {
                     val f = h * f0
-                    phase += 2.0 * PI * f / sampleRate
-                    sum += sin(phase) * harmonicWeight(h) * resonance(f, p.f1, p.f2, p.f3)
+                    phase += 2.0 * Math.PI * f / sampleRate
+                    sum += kotlin.math.sin(phase) * harmonicWeight(h) * resonance(f, p.f1, p.f2, p.f3)
                 }
-                sample = sum / harmonics.coerceAtLeast(1)
+                sample = sum / harmonics.coerceAtLeast(1).toFloat()
             } else {
                 val noise = ((Math.random() - 0.5) * 2.0).toFloat()
                 sample = noise * resonance(3000f, p.f1, p.f2, p.f3) * 0.35f

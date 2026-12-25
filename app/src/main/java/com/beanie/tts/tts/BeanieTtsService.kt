@@ -6,13 +6,6 @@ import android.speech.tts.TextToSpeechService
 import android.util.Log
 import java.util.Locale
 
-/**
- * Beanie's Android system TTS engine.
- *
- * Declared in AndroidManifest.xml with android.permission.BIND_TEXT_TO_SPEECH_SERVICE
- * so the system (Settings → Text-to-speech output, TalkBack, Zema, etc.) can bind
- * to it and use Android's standard TextToSpeech API.
- */
 class BeanieTtsService : TextToSpeechService() {
     private const val TAG = "BeanieTtsService"
     private val engine = BeanieEngine()
