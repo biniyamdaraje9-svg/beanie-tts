@@ -19,7 +19,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -31,7 +30,7 @@ enum class Screen { Home, Voices, Settings, Test }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BeanieApp() {
-    var screen by remember { mutableStateOf(Screen.Home) }
+    var screen by mutableStateOf(Screen.Home)
     val player = SpeechPlayer()
     val viewModel: BeanieViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 
@@ -99,7 +98,7 @@ fun BeanieApp() {
 private fun NavButton(
     selected: Boolean,
     onClick: () -> Unit,
-    icon: Any,
+    icon: androidx.compose.material.icons.ImageVector,
     label: String
 ) {
     Column(
@@ -107,7 +106,7 @@ private fun NavButton(
             .padding(vertical = 8.dp)
     ) {
         Icon(
-            imageVector = icon as androidx.compose.ui.graphics.vector.ImageVector,
+            imageVector = icon,
             contentDescription = label,
             tint = if (selected) BeanieColors.primary else androidx.compose.ui.graphics.Color.Unspecified
         )

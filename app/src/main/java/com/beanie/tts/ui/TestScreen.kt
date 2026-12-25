@@ -25,8 +25,8 @@ import com.beanie.tts.ui.theme.BeanieColors
 @Composable
 fun TestScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modifier) {
     val context: Context = LocalContext.current
-    var text by remember { mutableStateOf("") }
-    var speaking by remember { mutableStateOf(false) }
+    var text by mutableStateOf("")
+    var speaking by mutableStateOf(false)
 
     Column(modifier = modifier) {
         Text(
