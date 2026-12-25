@@ -1,12 +1,13 @@
 package com.beanie.tts.tts
 
+import android.app.Service
+import android.content.Intent
 import android.os.Bundle
-import android.speech.tts.TextToSpeech
-import android.speech.tts.TextToSpeechService
+import android.os.IBinder
 import android.util.Log
 import java.util.Locale
 
-class BeanieTtsService : TextToSpeechService() {
+class BeanieTtsService : Service() {
     private val engine = BeanieEngine()
 
     override fun onCreate() {
@@ -15,30 +16,19 @@ class BeanieTtsService : TextToSpeechService() {
         engine.init(this)
     }
 
-    override fun onLoadLanguage(language: String?): Int {
-        val locale = language?.let { Locale.forLanguageTag(it) } ?: Locale.getDefault()
-        Log.d("BeanieTtsService", "onLoadLanguage $locale")
-        return engine.loadLanguage(locale)
+    override fun onBind(intent: Intent): IBinder? {
+        Log.d("BeanieTtsService", "onBind")
+        return null
     }
 
-    override fun onIsLanguageAvailable(language: String?): Int {
-        val locale = language?.let { Locale.forLanguageTag(it) } ?: Locale.getDefault()
-        Log.d("BeanieTtsService", "onIsLanguageAvailable $locale")
-        return engine.isLanguageAvailable(locale)
+    override fun onUnbind(intent: Intent): Boolean {
+        Log.d("BeanieTtsService", "onUnbind")
+        return super.onUnbind(intent)
     }
 
-    override fun onSpeak(text: String?, params: Bundle?, callback: TextToSpeechService.Callback?) {
-        Log.d("BeanieTtsService", "onSpeak len=${text?.length}")
-        engine.speak(text ?: "", params ?: Bundle(), callback ?: throw IllegalStateException("callback is null"))
-    }
-
-    override fun onStop(utteranceId: String?) {
-        Log.d("BeanieTtsService", "onStop $utteranceId")
-        engine.stop(utteranceId)
-    }
-
-    override fun onShutdown() {
-        Log.d("BeanieTtsService", "onShutdown")
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d("BeanieTtsService", "onDestroy")
         engine.shutdown()
     }
 }

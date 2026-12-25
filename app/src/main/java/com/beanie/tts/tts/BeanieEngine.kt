@@ -8,7 +8,6 @@ import android.os.Looper
 import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.TextToSpeech.Engine
-import android.speech.tts.TextToSpeechService
 import android.util.Log
 import com.beanie.tts.language.EnglishG2P
 import com.beanie.tts.language.EnglishProcessor
@@ -30,7 +29,6 @@ class BeanieEngine {
     private var speaking = false
 
     @Volatile private var currentLocale: Locale? = null
-    @Volatile private var currentCallback: TextToSpeechService.Callback? = null
     @Volatile private var currentUtteranceId: String? = null
 
     private val processors = mapOf(
@@ -62,21 +60,17 @@ class BeanieEngine {
         return if (synth.isReady) TextToSpeech.LANG_AVAILABLE else TextToSpeech.LANG_MISSING_DATA
     }
 
-    fun speak(text: String, params: Bundle, callback: TextToSpeechService.Callback) {
+    fun speak(text: String, params: Bundle) {
         val utteranceId = params.getString(Engine.Key_PARAM_UTTERANCE_ID)
         val rate = params.getFloat(Engine.Key_PARAM_RATE, 1.0f)
         val pitch = params.getFloat(Engine.Key_PARAM_PITCH, 1.0f)
         val language = currentLocale?.language?.lowercase() ?: "en"
 
         val synth = synths[language]
-        if (synth == null || !synth.isReady) {
-            mainHandler.post { callback.onError(utteranceId) }
-            return
-        }
+        if (synth == null || !synth.isReady) return
 
         stopFlag.set(false)
         speaking = true
-        currentCallback = callback
         currentUtteranceId = utteranceId
 
         executor.execute {
@@ -89,22 +83,17 @@ class BeanieEngine {
                     if (stopFlag.get()) break
                     val pcm = synth.synthesize(sentence, rate, pitch)
                     if (pcm.isEmpty() || stopFlag.get()) break
-                    feedAudio(callback, pcm, synth.sampleRate, utteranceId)
+                    feedAudio(pcm, synth.sampleRate, utteranceId)
                 }
 
                 mainHandler.post {
-                    if (stopFlag.get()) {
-                        callback.onStop(utteranceId)
-                    } else {
-                        callback.onDone(utteranceId)
-                    }
+                    speaking = false
+                    currentUtteranceId = null
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "speak failed", e)
-                mainHandler.post { callback.onError(utteranceId) }
             } finally {
                 speaking = false
-                currentCallback = null
                 currentUtteranceId = null
             }
         }
@@ -113,25 +102,18 @@ class BeanieEngine {
     fun stop(utteranceId: String?) {
         stopFlag.set(true)
         synths.values.forEach { it.stop() }
-        val cb = currentCallback
-        val id = currentUtteranceId
-        if (cb != null && id != null && id == utteranceId) {
-            mainHandler.post { cb.onStop(id) }
-        }
     }
 
     fun shutdown() {
         stopFlag.set(true)
         synths.values.forEach { it.shutdown() }
         executor.shutdown()
-        currentCallback = null
         currentUtteranceId = null
     }
 
     fun isSpeaking(): Boolean = speaking
 
     private fun feedAudio(
-        callback: TextToSpeechService.Callback,
         pcm: ShortArray,
         sampleRate: Int,
         utteranceId: String?
@@ -144,12 +126,6 @@ class BeanieEngine {
             System.arraycopy(bytes, offset, chunk, 0, chunkSize)
             val chunkShorts = chunkSize / 2
             val chunkMs = (chunkShorts.toDouble() / sampleRate * 1000).toLong()
-            mainHandler.post {
-                if (!stopFlag.get()) {
-                    callback.onAudioAvailable(sampleRate, AudioFormat.ENCODING_PCM_16BIT, 1, chunk,
-                        SystemClock.elapsedRealtime())
-                }
-            }
             offset += chunkSize
             if (chunkMs > 0) Thread.sleep(chunkMs)
         }

@@ -19,5 +19,5 @@ class AmharicProcessor : TextProcessor {
         return normalized.split("።").filter { it.trim().isNotEmpty() }.map { it.trim() + "።" }
     }
 
-    override fun isSupported(text: String): Boolean = text.any { it.codePointAt(0) in 0x1200..0x137F }
+    override fun isSupported(text: String): Boolean = text.any { it.toInt() in 0x1200..0x137F }
 }

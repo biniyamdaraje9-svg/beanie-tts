@@ -1,17 +1,17 @@
 package com.beanie.tts.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.BottomNavigation
-import androidx.compose.material3.BottomNavigationItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -43,42 +43,80 @@ fun BeanieApp() {
                         containerColor = BeanieColors.primary
                     )
                 )
-            },
-            bottomBar = {
-                BottomNavigation {
-                    BottomNavigationItem(
-                        selected = screen == Screen.Home,
-                        onClick = { screen = Screen.Home },
-                        icon = { Icon(imageVector = Icons.Default.Home, contentDescription = "Home") },
-                        label = { Text("Home") }
-                    )
-                    BottomNavigationItem(
-                        selected = screen == Screen.Voices,
-                        onClick = { screen = Screen.Voices },
-                        icon = { Icon(imageVector = Icons.Default.Settings, contentDescription = "Voices") },
-                        label = { Text("Voices") }
-                    )
-                    BottomNavigationItem(
-                        selected = screen == Screen.Settings,
-                        onClick = { screen = Screen.Settings },
-                        icon = { Icon(imageVector = Icons.Default.Settings, contentDescription = "Settings") },
-                        label = { Text("Settings") }
-                    )
-                    BottomNavigationItem(
-                        selected = screen == Screen.Test,
-                        onClick = { screen = Screen.Test },
-                        icon = { Icon(imageVector = Icons.Default.Mic, contentDescription = "Test") },
-                        label = { Text("Test") }
-                    )
-                }
             }
         ) { padding ->
-            when (screen) {
-                Screen.Home -> MainScreen(player, viewModel, Modifier.padding(padding))
-                Screen.Voices -> VoicesScreen(viewModel, Modifier.padding(padding))
-                Screen.Settings -> SettingsScreen(viewModel, Modifier.padding(padding))
-                Screen.Test -> TestScreen(player, viewModel, Modifier.padding(padding))
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                // Navigation row
+                androidx.compose.foundation.layout.Row(
+                    modifier = androidx.compose.foundation.layout.RowScope
+                        .Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp)
+                ) {
+                    NavButton(
+                        selected = screen == Screen.Home,
+                        onClick = { screen = Screen.Home },
+                        icon = Icons.Default.Home,
+                        label = "Home"
+                    )
+                    NavButton(
+                        selected = screen == Screen.Voices,
+                        onClick = { screen = Screen.Voices },
+                        icon = Icons.Default.Settings,
+                        label = "Voices"
+                    )
+                    NavButton(
+                        selected = screen == Screen.Settings,
+                        onClick = { screen = Screen.Settings },
+                        icon = Icons.Default.Settings,
+                        label = "Settings"
+                    )
+                    NavButton(
+                        selected = screen == Screen.Test,
+                        onClick = { screen = Screen.Test },
+                        icon = Icons.Default.Mic,
+                        label = "Test"
+                    )
+                }
+
+                // Content
+                when (screen) {
+                    Screen.Home -> MainScreen(player, viewModel, Modifier)
+                    Screen.Voices -> VoicesScreen(viewModel, Modifier)
+                    Screen.Settings -> SettingsScreen(viewModel, Modifier)
+                    Screen.Test -> TestScreen(player, viewModel, Modifier)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun NavButton(
+    selected: Boolean,
+    onClick: () -> Unit,
+    icon: androidx.compose.material.icons.ImageVector,
+    label: String
+) {
+    androidx.compose.foundation.layout.Column(
+        modifier = Modifier
+            .weight(1f)
+            .clickable { onClick() }
+            .padding(vertical = 8.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = if (selected) BeanieColors.primary else androidx.compose.ui.graphics.Color.Unspecified
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (selected) BeanieColors.primary else BeanieColors.onSurfaceVariant
+        )
     }
 }
