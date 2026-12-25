@@ -2,6 +2,10 @@ package com.beanie.tts.tts
 
 import com.beanie.tts.language.Phoneme
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.PI
+import kotlin.math.sin
 
 class FormantSynthesizer : Synthesizer {
     override val sampleRate: Int = 16000
@@ -76,7 +80,7 @@ class FormantSynthesizer : Synthesizer {
                 for (h in 1..harmonics) {
                     val f = h * f0
                     phase += 2.0 * Math.PI * f / sampleRate
-                    sum += kotlin.math.sin(phase) * harmonicWeight(h) * resonance(f, p.f1, p.f2, p.f3)
+                    sum += kotlin.math.sin(phase).toFloat() * harmonicWeight(h) * resonance(f, p.f1, p.f2, p.f3)
                 }
                 sample = sum / harmonics.coerceAtLeast(1).toFloat()
             } else {

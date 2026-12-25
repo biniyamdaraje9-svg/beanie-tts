@@ -2,21 +2,27 @@ package com.beanie.tts.tts
 
 import android.content.Context
 import android.media.AudioFormat
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.TextToSpeech.Engine
 import android.speech.tts.TextToSpeechService
+import android.speech.tts.TextToSpeechService.Callback
 import android.util.Log
+import com.beanie.tts.language.EnglishG2P
 import com.beanie.tts.language.EnglishProcessor
+import com.beanie.tts.language.AmharicProcessor
+import com.beanie.tts.language.OromoProcessor
 import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.min
 
 class BeanieEngine {
     private const val TAG = "BeanieEngine"
-    private const val CHUNK_SHORTS = 2048 // ~128 ms at 16 kHz mono
+    private const val CHUNK_SHORTS = 2048
 
     private val synths = mutableMapOf<String, Synthesizer>()
     private val executor = Executors.newSingleThreadExecutor()
@@ -25,13 +31,13 @@ class BeanieEngine {
     private var speaking = false
 
     @Volatile private var currentLocale: Locale? = null
-    @Volatile private var currentCallback: TextToSpeechService.Callback? = null
+    @Volatile private var currentCallback: Callback? = null
     @Volatile private var currentUtteranceId: String? = null
 
     private val processors = mapOf(
         "en" to EnglishProcessor(),
-        "am" to com.beanie.tts.language.AmharicProcessor(),
-        "or" to com.beanie.tts.language.OromoProcessor(),
+        "am" to AmharicProcessor(),
+        "or" to OromoProcessor(),
     )
 
     fun init(context: Context) {
@@ -41,7 +47,6 @@ class BeanieEngine {
         synths["or"] = UnavailableSynthesizer("or")
     }
 
-    /** Called by the service when the client selects a language. */
     fun loadLanguage(locale: Locale): Int {
         currentLocale = locale
         val language = locale.language.lowercase()
@@ -58,7 +63,7 @@ class BeanieEngine {
         return if (synth.isReady) TextToSpeech.LANG_AVAILABLE else TextToSpeech.LANG_MISSING_DATA
     }
 
-    fun speak(text: String, params: Bundle, callback: TextToSpeechService.Callback) {
+    fun speak(text: String, params: Bundle, callback: Callback) {
         val utteranceId = params.getString(Engine.Key_PARAM_UTTERANCE_ID)
         val rate = params.getFloat(Engine.Key_PARAM_RATE, 1.0f)
         val pitch = params.getFloat(Engine.Key_PARAM_PITCH, 1.0f)
@@ -127,7 +132,7 @@ class BeanieEngine {
     fun isSpeaking(): Boolean = speaking
 
     private fun feedAudio(
-        callback: TextToSpeechService.Callback,
+        callback: Callback,
         pcm: ShortArray,
         sampleRate: Int,
         utteranceId: String?
@@ -154,7 +159,7 @@ class BeanieEngine {
     private fun shortsToBytes(shorts: ShortArray): ByteArray {
         val bytes = ByteArray(shorts.size * 2)
         for (i in shorts.indices) {
-            val v = shorts[i]
+            val v = shorts[i].toInt()
             bytes[i * 2] = (v shr 8 and 0xFF).toByte()
             bytes[i * 2 + 1] = (v and 0xFF).toByte()
         }
