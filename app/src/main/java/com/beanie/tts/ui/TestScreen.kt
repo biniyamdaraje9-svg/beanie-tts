@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.beanie.tts.tts.Voice
+import com.beanie.tts.ui.theme.BeanieColors
 
 @Composable
 fun TestScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modifier) {

@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.beanie.tts.tts.Voice
+import com.beanie.tts.ui.theme.BeanieColors
 
 @Composable
 fun VoicesScreen(viewModel: BeanieViewModel, modifier: Modifier) {
@@ -89,12 +90,12 @@ private fun VoiceRow(
             Text(
                 text = "${voice.name} (${voice.gender})",
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = BeanieColors.onSurface
             )
             Text(
                 text = if (available) "Ready" else "Model pending — not available yet",
                 style = MaterialTheme.typography.bodySmall,
-                color = if (available) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                color = if (available) BeanieColors.primary else BeanieColors.error
             )
         }
         RadioButton(

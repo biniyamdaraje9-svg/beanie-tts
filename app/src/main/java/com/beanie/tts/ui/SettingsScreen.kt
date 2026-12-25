@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.beanie.tts.tts.Voice
+import com.beanie.tts.ui.theme.BeanieColors
 
 @Composable
 fun SettingsScreen(viewModel: BeanieViewModel, modifier: Modifier) {
@@ -82,13 +83,13 @@ fun SettingsScreen(viewModel: BeanieViewModel, modifier: Modifier) {
                 Text(
                     text = voice?.name ?: "—",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = BeanieColors.onSurfaceVariant
                 )
                 if (pending) {
                     Text(
                         text = "model pending",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
+                        color = BeanieColors.error
                     )
                 }
             }
@@ -103,7 +104,7 @@ fun SettingsScreen(viewModel: BeanieViewModel, modifier: Modifier) {
         Text(
             text = "To use Beanie with TalkBack, open Settings → Accessibility → Text-to-speech output and select Beanie.",
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = BeanieColors.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 16.dp)
         )
     }
