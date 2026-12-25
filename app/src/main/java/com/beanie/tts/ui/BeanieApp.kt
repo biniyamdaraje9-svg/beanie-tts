@@ -98,7 +98,7 @@ fun BeanieApp() {
 private fun NavButton(
     selected: Boolean,
     onClick: () -> Unit,
-    icon: androidx.compose.ui.graphics.ImageVector,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String
 ) {
     Column(
