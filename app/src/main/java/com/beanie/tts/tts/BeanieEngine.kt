@@ -21,8 +21,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.min
 
 class BeanieEngine {
-    private const val TAG = "BeanieEngine"
-    private const val CHUNK_SHORTS = 2048
+    private val TAG = "BeanieEngine"
+    private val CHUNK_SHORTS = 2048
 
     private val synths = mutableMapOf<String, Synthesizer>()
     private val executor = Executors.newSingleThreadExecutor()
