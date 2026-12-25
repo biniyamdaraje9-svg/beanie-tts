@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Zema Reader"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:contentDescription="Zema Reader, Android screen reader" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="A powerful, intelligent Android screen reader. Enable Zema Reader in Accessibility Settings to get started."
+        android:textSize="16sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Setup Steps:"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="1. Open Android Settings\n2. Go to Accessibility\n3. Find Zema Reader under Screen Readers\n4. Turn on Zema Reader\n5. Optionally disable TalkBack manually (Zema never disables it automatically)"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/btn_open_settings"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="Open Accessibility Settings"
+        android:contentDescription="Open Accessibility Settings to enable Zema Reader" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Important: Zema Reader never silently disables TalkBack. You can disable TalkBack manually in Accessibility Settings after enabling Zema."
+        android:textColor="#D32F2F"
+        android:textSize="12sp" />
+
+</LinearLayout>

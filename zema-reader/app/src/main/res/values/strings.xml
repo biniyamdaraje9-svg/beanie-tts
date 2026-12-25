@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Zema Reader</string>
+    <string name="settings">Settings</string>
+    <string name="accessibility_service_description">Zema Reader is a screen reader that provides spoken feedback for blind and visually impaired users. It reads screen content, navigates by touch and gestures, and allows independent phone operation.</string>
+    <string name="enable_service_title">Enable Zema Reader</string>
+    <string name="enable_service_message">To use Zema Reader, enable it in Android Accessibility Settings. Zema will never silently disable TalkBack. You can disable TalkBack manually after enabling Zema if you wish.</string>
+    <string name="welcome_title">Welcome to Zema Reader</string>
+    <string name="welcome_message">Zema Reader is your intelligent Android screen reader. It reads the screen, navigates by touch and gestures, and speaks in English, Amharic, and Afaan Oromo. Let us get you set up.</string>
+    <string name="setup_step_1">Open Android Settings</string>
+    <string name="setup_step_2">Go to Accessibility</string>
+    <string name="setup_step_3">Find Zema Reader under Screen Readers</string>
+    <string name="setup_step_4">Turn on Zema Reader</string>
+    <string name="setup_step_5">Optionally disable TalkBack manually</string>
+    <string name="screen_off_stop_speech">Screen turned off. Speech stopped.</string>
+    <string name="screen_on_resume">Screen active. Zema Reader ready.</string>
+</resources>
