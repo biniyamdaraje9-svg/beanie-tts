@@ -55,8 +55,12 @@ object VoiceManager {
         voices[idOrName] ?: allVoices().firstOrNull { it.name == idOrName }
 
     fun languageCode(localeLanguage: String): String =
-        if (localeLanguage.equals("om", ignoreCase = true)) "or"
-        else localeLanguage.lowercase(Locale.ROOT)
+        when (localeLanguage.lowercase(Locale.ROOT)) {
+            "eng" -> "en"
+            "amh" -> "am"
+            "orm", "om" -> "or"
+            else -> localeLanguage.lowercase(Locale.ROOT)
+        }
 
     fun defaultVoice(language: String): Voice? {
         val prefs = contextOrThrow().getSharedPreferences(PREFS, Context.MODE_PRIVATE)

@@ -53,9 +53,14 @@ class PiperSynthesizer(private val assets: AssetManager) : Synthesizer {
                 maxNumSentences = 1
             )
             val engine = OfflineTts(assets, config)
+            val engineSampleRate = engine.sampleRate()
+            if (engineSampleRate <= 0 || engine.numSpeakers() <= 0) {
+                engine.release()
+                error("Piper voice ${voice.id} failed to load from app assets")
+            }
             tts = engine
             loadedVoiceId = voice.id
-            sampleRate = engine.sampleRate()
+            sampleRate = engineSampleRate
         }
         return true
     }
@@ -70,6 +75,9 @@ class PiperSynthesizer(private val assets: AssetManager) : Synthesizer {
             if (stopRequested.get()) 0 else 1
         }
         if (stopRequested.get()) return ShortArray(0)
+        check(text.isBlank() || audio.samples.isNotEmpty()) {
+            "Piper returned no audio for voice $loadedVoiceId"
+        }
 
         val samples = shiftPitch(audio.samples, pitch.coerceIn(0.5f, 2.0f))
         return ShortArray(samples.size) { index ->
