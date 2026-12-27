@@ -58,7 +58,7 @@ app/src/main/java/com/beanie/tts/ui/
 
 - minSdk 24, targetSdk 34
 - Gradle Kotlin DSL
-- Kotlin 1.9.0, AGP 8.6.0, Gradle 8.7, Jetpack Compose
+- Kotlin 1.9.20, AGP 8.6.0, Gradle 8.7, Jetpack Compose
 - sherpa-onnx 1.13.2 Android runtime (vendored AAR)
 - ARM64 + ARMv7 native runtime plus bundled Amy/Joe voice assets
 
