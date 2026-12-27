@@ -1,5 +1,6 @@
 package com.beanie.tts.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,8 +18,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -29,9 +32,12 @@ enum class Screen { Home, Voices, Settings, Test }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BeanieApp(viewModel: BeanieViewModel) {
-    var screen by mutableStateOf(Screen.Home)
-    val player = SpeechPlayer()
+fun BeanieApp(viewModel: BeanieViewModel, initialScreen: Screen = Screen.Home) {
+    var screen by remember { mutableStateOf(initialScreen) }
+    val player = remember { SpeechPlayer() }
+    DisposableEffect(player) {
+        onDispose { player.release() }
+    }
 
     BeanieTheme(darkTheme = false) {
         Scaffold(
@@ -103,6 +109,8 @@ private fun NavButton(
     Column(
         modifier = Modifier
             .padding(vertical = 8.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp)
     ) {
         Icon(
             imageVector = icon,

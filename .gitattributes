@@ -1,0 +1,3 @@
+*.aar binary
+*.onnx binary
+app/src/main/assets/voices/piper/espeak-ng-data/** -text -diff

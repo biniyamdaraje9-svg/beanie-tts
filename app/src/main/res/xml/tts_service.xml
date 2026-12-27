@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<tts-engine xmlns:android="http://schemas.android.com/apk/res/android">
+<tts-engine
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.beanie.tts.tts.TtsSettingsActivity">
     <language iso="en-US" />
     <language iso="en-GB" />
     <language iso="en" />
     <language iso="am-ET" />
     <language iso="am" />
-    <language iso="or-ET" />
+    <language iso="om-ET" />
     <language iso="om" />
     <feature name="tts-engine" />
     <feature name="tts-engine-offline" />

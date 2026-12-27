@@ -1,6 +1,6 @@
-# Beanie — Free, Fully Offline Text-to-Speech Engine
+# Beanie TTS — Offline Android Text-to-Speech Engine
 
-Beanie is a real Android system **TextToSpeechService** (not a reader app). Users can select it in
+Beanie is an Android system **TextToSpeechService** (not a reader app). Users can select it in
 **Settings → Text-to-speech output**, and it works with **TalkBack, Zema Screen Reader**, and any app
 that uses Android's TTS API.
 
@@ -8,44 +8,42 @@ that uses Android's TTS API.
 
 | Language | Voices | Status |
 |----------|--------|--------|
-| English | Male + Female | ✅ Works immediately (built-in offline synthesizer, no download) |
-| Amharic (አማርኛ) | Male + Female | ⏳ Model pending — add a `.onnx` model when available |
-| Afaan Oromo | Male + Female | ⏳ Model pending — add a `.onnx` model when available |
+| English (US) | Female Amy + Male Joe | ✅ Bundled Piper neural voices; work offline after install |
+| Amharic (አማርኛ) | Male + Female | ⏳ No usable voice package is included |
+| Afaan Oromo | Male + Female | ⏳ No usable voice package is included |
 
-**Never pretends to speak a language it does not have a model for.** Amharic and Afaan Oromo text
-frontends (normalization, sentence splitting) are ready; synthesis reports "missing data" until a
-voice model is installed.
+Beanie reports Amharic and Afaan Oromo as missing voice data; it does not expose unavailable voices
+to Android as ready-to-use voices. The English voices are locally synthesized by bundled Piper
+models through sherpa-onnx; no network or phone-installed voice is needed for English speech.
 
-English uses a dependency-free offline formant synthesizer, so it works the moment you install the
-app — no internet, no model download, light enough for 2 GB RAM phones. If you want natural neural
-voices later, drop Piper `.onnx` model files into `Android/data/com.beanie.tts/files/voices/` and
-they will be picked up automatically (see Voice models below).
+The Android TTS service exposes both English voices at once, keeps a separate default for each
+language, and streams synthesized audio through Android's standard callbacks.
 
 ## Features
 
-- Completely offline speech synthesis (after install)
-- Male and female voices, selectable per language
+- Offline speech synthesis for bundled American English male and female voices
+- Per-language default voice selection, with all installed language voices exposed together
 - Adjustable speech rate and pitch
-- Sentence-by-sentence audio streaming
+- PCM audio streamed to Android in bounded chunks
 - Immediate stop / interruption
 - 16-bit mono PCM audio, correct Android TTS callbacks
-- Low-memory optimization for 2 GB RAM devices
 - TalkBack-accessible UI (content descriptions, large touch targets, high contrast)
 
 ## Project structure
 
 ```
 app/src/main/AndroidManifest.xml          # Declares BeanieTtsService + launcher activity
-app/src/main/res/xml/tts_service.xml      # Supported languages (en, am, or)
+app/src/main/res/xml/tts_service.xml      # Engine metadata and settings activity
 app/src/main/java/com/beanie/tts/tts/
     BeanieTtsService.kt                   # Android TextToSpeechService
     BeanieEngine.kt                       # Engine: language load, speak, stop, callbacks
-    VoiceManager.kt                       # Voice registry, defaults, model files
+    PiperSynthesizer.kt                   # Bundled Piper models through sherpa-onnx
+    VoiceManager.kt                       # Voice registry and per-language defaults
     Synthesizer.kt                        # Synthesizer interface
-    FormantSynthesizer.kt                 # English offline synthesizer (built in)
-    VoiceManager.kt                       # downloads optional Piper .onnx models when added
     UnavailableSynthesizer.kt             # Honest "model missing" for am/or
-    TtsSettingsActivity.kt                # Settings activity stub
+    TtsSettingsActivity.kt                # Opens the voice configuration screen
+app/libs/sherpa-onnx-1.13.2.aar           # Offline Android inference runtime
+app/src/main/assets/voices/piper/         # Bundled English ONNX models and eSpeak data
 app/src/main/java/com/beanie/tts/language/
     TextProcessor.kt, EnglishProcessor.kt, AmharicProcessor.kt, OromoProcessor.kt
     EnglishG2P.kt
@@ -60,8 +58,9 @@ app/src/main/java/com/beanie/tts/ui/
 
 - minSdk 24, targetSdk 34
 - Gradle Kotlin DSL
-- Kotlin 1.9.0, AGP 8.2.0, Jetpack Compose
-- ARM64 + ARMv7 (via onnxruntime-android when used)
+- Kotlin 1.9.0, AGP 8.6.0, Jetpack Compose
+- sherpa-onnx 1.13.2 Android runtime (vendored AAR)
+- ARM64 + ARMv7 native runtime plus bundled Amy/Joe voice assets
 
 ## GitHub Actions (cloud build — no computer needed)
 
@@ -75,22 +74,15 @@ Push this repo to GitHub. On every push to `main`/`master` (or manually via the
 
 Download the APK from the Actions run page → Artifacts → `beanie-debug-apk`.
 
-## Voice models, licenses & install path
+## Voice packages and current limitations
 
-- **English:** built-in offline synthesizer — no model file required.
-- **Amharic / Afaan Oromo:** no freely licensed neural model is bundled. When a model becomes
-  available (e.g. a Piper `.onnx` voice), place it at:
-
-  ```
-  /storage/emulated/0/Android/data/com.beanie.tts/files/voices/<voice>.onnx
-  ```
-
-  and update `app/src/main/assets/voices/manifest.json` (or add it at runtime via the app).
-  VoiceManager then marks that voice available.
-
-Model entries should record: voice id, name, locale, gender, model filename, download URL, and
-license (e.g. CC0, CC-BY, or similar permissive license). Do not redistribute models whose license
-forbids it.
+- **English:** Piper Amy (female) and Joe (male), US English, medium int8 models. The models and
+  eSpeak-NG phonemizer data are bundled in the APK.
+- **Amharic / Afaan Oromo:** voice entries are placeholders and are not usable. The current app
+  does not include compatible voice models, so copying an arbitrary model file into the app will
+  not enable speech.
+- The voice assets add roughly 54 MB and the inference runtime AAR adds roughly 55 MB. Attribution,
+  licenses, and verified source hashes are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Step-by-step: upload to GitHub, build, install, select as engine
 
@@ -107,9 +99,11 @@ repository's `main` branch. Key files to include (all paths are relative to the 
 - `settings.gradle.kts`, `build.gradle.kts`, `app/build.gradle.kts`
 - `app/src/main/AndroidManifest.xml`
 - `app/src/main/res/**` (all XML, drawables, values)
+- `app/libs/sherpa-onnx-1.13.2.aar`
+- `app/src/main/assets/voices/piper/**`
 - `app/src/main/java/com/beanie/tts/**` (all Kotlin files)
 - `.github/workflows/build.yml`
-- `README.md`, `.gitignore`
+- `README.md`, `THIRD_PARTY_NOTICES.md`, `LICENSE`, `licenses/**`, `.gitignore`
 
 If you have a Git client on your phone:
 
@@ -138,8 +132,8 @@ git push -u origin main
 - Under **Preferred engine** (or **Text-to-speech output engine**), choose **Beanie**.
 - Tap **Beanie** to open its settings: adjust speech rate, pitch, and the default voice per language.
 
-Beanie is now the system TTS engine: TalkBack, Zema Screen Reader, and any app using Android's
-TTS API will speak through Beanie, completely offline.
+Beanie is now the system TTS engine. English requests use the bundled offline Piper voices;
+Amharic and Afaan Oromo remain unavailable until compatible voice packages are integrated.
 
 ## Testing
 - Open the Beanie app → **Test** → type text → **Speak**. You should hear English immediately.
@@ -147,5 +141,5 @@ TTS API will speak through Beanie, completely offline.
 - Turn on TalkBack and navigate the UI; every control is labelled.
 
 ## License
-Beanie is free software. English synthesis uses a built-in offline synthesizer (no third-party
-model). Amharic/Afaan Oromo models are user-supplied; respect each model's license.
+Beanie is distributed under GPL-3.0; see [`LICENSE`](LICENSE). Third-party licenses and voice
+package attributions are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

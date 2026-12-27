@@ -12,12 +12,21 @@ class BeanieAppActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val viewModel = BeanieViewModel(application)
+        val initialScreen = if (intent.getStringExtra(EXTRA_INITIAL_SCREEN) == "voices") {
+            Screen.Voices
+        } else {
+            Screen.Home
+        }
         setContent {
             BeanieTheme(darkTheme = false) {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    BeanieApp(viewModel)
+                    BeanieApp(viewModel, initialScreen)
                 }
             }
         }
+    }
+
+    companion object {
+        const val EXTRA_INITIAL_SCREEN = "com.beanie.tts.initial_screen"
     }
 }

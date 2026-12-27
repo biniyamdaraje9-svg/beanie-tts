@@ -4,10 +4,15 @@ import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.MutableLiveData
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import com.beanie.tts.tts.VoiceManager
 
 class BeanieViewModel(application: Application) : AndroidViewModel(application) {
+    init {
+        VoiceManager.init(application)
+    }
+
     private val prefs: SharedPreferences =
         application.getSharedPreferences("beanie_ui", Context.MODE_PRIVATE)
 
@@ -16,12 +21,12 @@ class BeanieViewModel(application: Application) : AndroidViewModel(application) 
         const val KEY_PITCH = "pitch"
     }
 
-    private val _rate = MutableLiveData(prefs.getFloat(KEY_RATE, 1.0f))
-    private val _pitch = MutableLiveData(prefs.getFloat(KEY_PITCH, 1.0f))
+    private val _rate = mutableStateOf(prefs.getFloat(KEY_RATE, 1.0f))
+    private val _pitch = mutableStateOf(prefs.getFloat(KEY_PITCH, 1.0f))
 
-    val rate: MutableLiveData<Float> get() = _rate
-    val pitch: MutableLiveData<Float> get() = _pitch
-    val status: MutableLiveData<String> = MutableLiveData("Ready — English voices loaded (offline)")
+    val rate: MutableState<Float> get() = _rate
+    val pitch: MutableState<Float> get() = _pitch
+    val status: MutableState<String> = mutableStateOf("Ready — English voices loaded (offline)")
 
     val voices: List<com.beanie.tts.tts.Voice> = VoiceManager.allVoices()
 
@@ -43,5 +48,5 @@ class BeanieViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun modelPending(language: String): Boolean =
-        VoiceManager.voicesForLanguage(language).all { !it.available }
+        VoiceManager.voicesForLanguage(language).none(VoiceManager::isAvailable)
 }

@@ -72,7 +72,15 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
             label = "Speak sample",
             desc = "Speak a sample sentence using the selected English voice"
         ) {
-            player.speak(context, sample, viewModel.rate.value ?: 1.0f, viewModel.pitch.value ?: 1.0f)
+            viewModel.defaultVoice("en")?.let { voice ->
+                player.speak(
+                    context,
+                    sample,
+                    viewModel.rate.value ?: 1.0f,
+                    viewModel.pitch.value ?: 1.0f,
+                    voice
+                )
+            }
         }
     }
 }
@@ -89,6 +97,7 @@ private fun accessibleButton(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
+            .semantics { contentDescription = desc }
     ) {
         Text(text = label)
     }

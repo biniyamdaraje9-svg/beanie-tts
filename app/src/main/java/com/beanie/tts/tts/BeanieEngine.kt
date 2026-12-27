@@ -1,141 +1,77 @@
 package com.beanie.tts.tts
 
 import android.content.Context
-import android.media.AudioFormat
-import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.os.SystemClock
-import android.util.Log
-import com.beanie.tts.language.EnglishG2P
-import com.beanie.tts.language.EnglishProcessor
-import com.beanie.tts.language.AmharicProcessor
-import com.beanie.tts.language.OromoProcessor
+import android.speech.tts.TextToSpeech
 import java.util.Locale
-import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.math.min
 
-class BeanieEngine {
-    private val TAG = "BeanieEngine"
-    private val CHUNK_SHORTS = 2048
-
-    private val synths = mutableMapOf<String, Synthesizer>()
-    private val executor = Executors.newSingleThreadExecutor()
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private val stopFlag = AtomicBoolean(false)
-    private var speaking = false
-
-    @Volatile private var currentLocale: Locale? = null
-    @Volatile private var currentUtteranceId: String? = null
-
-    private val processors = mapOf(
-        "en" to EnglishProcessor(),
-        "am" to AmharicProcessor(),
-        "or" to OromoProcessor(),
+class BeanieEngine(context: Context) {
+    private val synths = mapOf(
+        "en" to PiperSynthesizer(context.applicationContext.assets),
+        "am" to UnavailableSynthesizer("am"),
+        "or" to UnavailableSynthesizer("or")
     )
+    private val stopFlag = AtomicBoolean(false)
 
-    fun init(context: Context) {
-        VoiceManager.init(context)
-        synths["en"] = FormantSynthesizer()
-        synths["am"] = UnavailableSynthesizer("am")
-        synths["or"] = UnavailableSynthesizer("or")
+    @Volatile
+    private var loadedLocale = Locale.US
+
+    fun currentLocale(): Locale = loadedLocale
+
+    fun isLanguageAvailable(locale: Locale): Int {
+        return when (VoiceManager.languageCode(locale.language)) {
+            "en" -> if (locale.country.isEmpty()) {
+                TextToSpeech.LANG_AVAILABLE
+            } else if (locale.country.equals("US", ignoreCase = true)) {
+                TextToSpeech.LANG_COUNTRY_AVAILABLE
+            } else {
+                TextToSpeech.LANG_AVAILABLE
+            }
+            "am", "or" -> TextToSpeech.LANG_MISSING_DATA
+            else -> TextToSpeech.LANG_NOT_SUPPORTED
+        }
     }
 
     fun loadLanguage(locale: Locale): Int {
-        currentLocale = locale
-        val language = locale.language.lowercase()
-        val synth = synths[language] ?: return 1
-        if (!synth.isReady) return 2
-        val voice = VoiceManager.defaultVoice(language) ?: return 2
-        if (!VoiceManager.isAvailable(voice)) return 2
-        return 0
+        val availability = isLanguageAvailable(locale)
+        if (availability < TextToSpeech.LANG_AVAILABLE) return availability
+        loadedLocale = if (locale.language.equals("en", ignoreCase = true) && locale.country.isEmpty()) {
+            Locale.US
+        } else {
+            locale
+        }
+        return availability
     }
 
-    fun isLanguageAvailable(locale: Locale): Int {
-        val language = locale.language.lowercase()
-        val synth = synths[language] ?: return -1
-        return if (synth.isReady) 0 else 2
-    }
-
-    fun speak(text: String, params: Bundle) {
-        val utteranceId = params.getString("android.speech.extra.UTTERANCE_ID")
-        val rate = params.getFloat("android.speech.extra.RATE", 1.0f)
-        val pitch = params.getFloat("android.speech.extra.PITCH", 1.0f)
-        val language = currentLocale?.language?.lowercase() ?: "en"
-
-        val synth = synths[language]
-        if (synth == null || !synth.isReady) return
-
+    fun beginUtterance() {
         stopFlag.set(false)
-        speaking = true
-        currentUtteranceId = utteranceId
+    }
 
-        executor.execute {
-            try {
-                val processor = processors[language] ?: EnglishProcessor()
-                val sentences = processor.splitSentences(text)
-                Log.d(TAG, "Speaking $language: ${sentences.size} sentences, rate=$rate pitch=$pitch")
+    fun synthesize(text: String, voice: Voice, rate: Float, pitch: Float): ShortArray? {
+        val synth = synths[voice.language] ?: return null
+        if (!synth.isReady || !VoiceManager.isAvailable(voice)) return null
 
-                for (sentence in sentences) {
-                    if (stopFlag.get()) break
-                    val pcm = synth.synthesize(sentence, rate, pitch)
-                    if (pcm.isEmpty() || stopFlag.get()) break
-                    feedAudio(pcm, synth.sampleRate, utteranceId)
-                }
-
-                mainHandler.post {
-                    speaking = false
-                    currentUtteranceId = null
-                }
-            } catch (e: Exception) {
-                Log.e(TAG, "speak failed", e)
-            } finally {
-                speaking = false
-                currentUtteranceId = null
-            }
+        return synchronized(synth) {
+            if (!synth.load(voice) || stopFlag.get()) return@synchronized null
+            synth.synthesize(text, rate, pitch)
         }
     }
 
-    fun stop(utteranceId: String?) {
+    fun sampleRate(voice: Voice): Int = synths[voice.language]?.sampleRate ?: DEFAULT_SAMPLE_RATE
+
+    fun stop() {
         stopFlag.set(true)
-        synths.values.forEach { it.stop() }
+        synths.values.forEach(Synthesizer::stop)
     }
+
+    fun isStopped(): Boolean = stopFlag.get()
 
     fun shutdown() {
-        stopFlag.set(true)
-        synths.values.forEach { it.shutdown() }
-        executor.shutdown()
-        currentUtteranceId = null
+        stop()
+        synths.values.forEach(Synthesizer::shutdown)
     }
 
-    fun isSpeaking(): Boolean = speaking
-
-    private fun feedAudio(
-        pcm: ShortArray,
-        sampleRate: Int,
-        utteranceId: String?
-    ) {
-        val bytes = shortsToBytes(pcm)
-        var offset = 0
-        while (offset < bytes.size && !stopFlag.get()) {
-            val chunkSize = min(CHUNK_SHORTS * 2, bytes.size - offset)
-            val chunk = ByteArray(chunkSize)
-            System.arraycopy(bytes, offset, chunk, 0, chunkSize)
-            val chunkShorts = chunkSize / 2
-            val chunkMs = (chunkShorts.toDouble() / sampleRate * 1000).toLong()
-            offset += chunkSize
-            if (chunkMs > 0) Thread.sleep(chunkMs)
-        }
-    }
-
-    private fun shortsToBytes(shorts: ShortArray): ByteArray {
-        val bytes = ByteArray(shorts.size * 2)
-        for (i in shorts.indices) {
-            val v = shorts[i].toInt()
-            bytes[i * 2] = (v shr 8 and 0xFF).toByte()
-            bytes[i * 2 + 1] = (v and 0xFF).toByte()
-        }
-        return bytes
+    private companion object {
+        const val DEFAULT_SAMPLE_RATE = 22050
     }
 }

@@ -11,9 +11,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.beanie.tts.tts.Voice
+import com.beanie.tts.tts.VoiceManager
 import com.beanie.tts.ui.theme.BeanieColors
 
 @Composable
@@ -25,7 +30,7 @@ fun VoicesScreen(viewModel: BeanieViewModel, modifier: Modifier) {
             modifier = Modifier.padding(bottom = 8.dp)
         )
         Text(
-            text = "Separate voice for each language. English works immediately; Amharic and Afaan Oromo need a model file.",
+            text = "Choose a default voice independently for each language. All ready voices stay available to the system engine.",
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(bottom = 16.dp)
         )
@@ -39,13 +44,19 @@ fun VoicesScreen(viewModel: BeanieViewModel, modifier: Modifier) {
         LazyColumn {
             items(languages, key = { it.first }) { (code, name) ->
                 SectionHeader(text = name)
+                var selectedVoiceId by remember(code) {
+                    mutableStateOf(viewModel.defaultVoice(code)?.id)
+                }
                 val voices = viewModel.voices.filter { it.language == code }
                 Column(Modifier.fillMaxWidth()) {
                     voices.forEach { voice ->
                         VoiceRow(
                             voice = voice,
-                            isSelected = viewModel.defaultVoice(code)?.id == voice.id,
-                            onSelect = { viewModel.setDefaultVoice(code, voice.id) }
+                            isSelected = selectedVoiceId == voice.id,
+                            onSelect = {
+                                viewModel.setDefaultVoice(code, voice.id)
+                                selectedVoiceId = voice.id
+                            }
                         )
                     }
                 }
@@ -71,28 +82,29 @@ private fun VoiceRow(
     isSelected: Boolean,
     onSelect: () -> Unit
 ) {
-    val available = voice.available
+    val available = VoiceManager.isAvailable(voice)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clickable { onSelect() }
+            .clickable(enabled = available, onClick = onSelect)
     ) {
         Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
             Text(
-                text = "${voice.name} (${voice.gender})",
+                text = voice.name,
                 style = MaterialTheme.typography.bodyLarge,
                 color = BeanieColors.onSurface
             )
             Text(
-                text = if (available) "Ready" else "Model pending — not available yet",
+                text = if (available) "Ready for offline speech" else "Voice package not installed",
                 style = MaterialTheme.typography.bodySmall,
                 color = if (available) BeanieColors.primary else BeanieColors.error
             )
         }
         RadioButton(
             selected = isSelected,
-            onClick = { onSelect() },
+            onClick = { if (available) onSelect() },
+            enabled = available,
             modifier = Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp)
         )
     }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,12 +22,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.beanie.tts.ui.theme.BeanieColors
+import kotlinx.coroutines.delay
 
 @Composable
 fun TestScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modifier) {
     val context: Context = LocalContext.current
-    var text by mutableStateOf("")
-    var speaking by mutableStateOf(false)
+    var text by remember { mutableStateOf("") }
+    var speaking by remember { mutableStateOf(false) }
+
+    LaunchedEffect(speaking) {
+        while (speaking && player.isPlaying()) delay(100)
+        if (speaking) speaking = false
+    }
 
     Column(modifier = modifier) {
         Text(
@@ -62,8 +69,15 @@ fun TestScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
                 onClick = {
                     if (text.isBlank()) return@Button
                     speaking = true
-                    player.speak(context, text, viewModel.rate.value ?: 1.0f, viewModel.pitch.value ?: 1.0f)
-                    speaking = false
+                    viewModel.defaultVoice("en")?.let { voice ->
+                        player.speak(
+                            context,
+                            text,
+                            viewModel.rate.value ?: 1.0f,
+                            viewModel.pitch.value ?: 1.0f,
+                            voice
+                        )
+                    }
                 },
                 enabled = !speaking && text.isNotBlank(),
                 modifier = Modifier

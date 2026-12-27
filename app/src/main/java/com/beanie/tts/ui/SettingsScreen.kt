@@ -92,7 +92,7 @@ fun SettingsScreen(viewModel: BeanieViewModel, modifier: Modifier) {
 
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Changes apply to the app's sample/test speech and are stored for the engine.",
+            text = "Speech rate and pitch apply to the app's sample and test speech. The voice choice is saved per language for the system engine.",
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(bottom = 16.dp)
         )
