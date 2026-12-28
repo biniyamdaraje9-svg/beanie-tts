@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,15 +21,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.beanie.tts.diagnostics.TtsDiagnostics
 import com.beanie.tts.ui.theme.BeanieColors
-import com.beanie.tts.ui.theme.BeanieTheme
 
 @Composable
 fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modifier) {
     val context: Context = LocalContext.current
     val sample = "Hello. Beanie is your offline text-to-speech engine. English male and female voices are ready."
 
-    Column(modifier = modifier) {
+    Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Text(
             text = "Beanie",
             style = MaterialTheme.typography.displaySmall,
@@ -58,11 +61,12 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
             desc = "Open system Text-to-speech settings to select Beanie as the default engine"
         ) {
             try {
+                TtsDiagnostics.info("Opening Android text-to-speech settings")
                 val intent = Intent("com.android.settings.TTS_SETTINGS")
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(intent)
             } catch (e: Exception) {
-                e.printStackTrace()
+                TtsDiagnostics.error(context, "Could not open Android TTS settings", e)
             }
         }
 
@@ -72,7 +76,11 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
             label = "Speak sample",
             desc = "Speak a sample sentence using the selected English voice"
         ) {
-            viewModel.defaultVoice("en")?.let { voice ->
+            try {
+                TtsDiagnostics.info("Speak sample tapped")
+                val voice = checkNotNull(viewModel.defaultVoice("en")) {
+                    "No available English voice is selected"
+                }
                 player.speak(
                     context,
                     sample,
@@ -80,8 +88,13 @@ fun MainScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
                     viewModel.pitch.value ?: 1.0f,
                     voice
                 )
+            } catch (e: Exception) {
+                TtsDiagnostics.error(context, "Could not start the sample voice", e)
             }
         }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        TtsDebugPanel()
     }
 }
 

@@ -6,11 +6,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,7 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.beanie.tts.ui.theme.BeanieColors
+import com.beanie.tts.diagnostics.TtsDiagnostics
 import kotlinx.coroutines.delay
 
 @Composable
@@ -35,7 +38,7 @@ fun TestScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
         if (speaking) speaking = false
     }
 
-    Column(modifier = modifier) {
+    Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Text(
             text = "Test",
             style = MaterialTheme.typography.displaySmall,
@@ -67,9 +70,14 @@ fun TestScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
         ) {
             Button(
                 onClick = {
-                    if (text.isBlank()) return@Button
-                    speaking = true
-                    viewModel.defaultVoice("en")?.let { voice ->
+                    TtsDiagnostics.info("Test tapped")
+                    try {
+                        check(text.isNotBlank()) { "Enter text before starting speech" }
+                        val voice = checkNotNull(viewModel.defaultVoice("en")) {
+                            "No available English voice is selected"
+                        }
+                        TtsDiagnostics.info("Voice selected: ${voice.id}")
+                        speaking = true
                         player.speak(
                             context,
                             text,
@@ -77,6 +85,9 @@ fun TestScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
                             viewModel.pitch.value ?: 1.0f,
                             voice
                         )
+                    } catch (e: Exception) {
+                        speaking = false
+                        TtsDiagnostics.error(context, "Could not start the test speech", e)
                     }
                 },
                 enabled = !speaking && text.isNotBlank(),
@@ -100,5 +111,8 @@ fun TestScreen(player: SpeechPlayer, viewModel: BeanieViewModel, modifier: Modif
                 Text(text = "Stop")
             }
         }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        TtsDebugPanel()
     }
 }

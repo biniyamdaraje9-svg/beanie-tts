@@ -83,6 +83,11 @@ Download the APK from the Actions run page → Artifacts → `beanie-debug-apk`.
   not enable speech.
 - The voice assets add roughly 54 MB and the inference runtime AAR adds roughly 55 MB. Attribution,
   licenses, and verified source hashes are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+- Piper's eSpeak phonemizer requires a filesystem directory, not an APK asset path. On first
+  synthesis Beanie copies only the phonemizer data into app-private storage; it does not copy or
+  preload the other voice model.
+- The Home and Test screens show a scrollable speech debug log. It records asset checks, phonemizer
+  extraction, model load, generated samples, audio output setup, playback, and visible errors.
 
 ## Step-by-step: upload to GitHub, build, install, select as engine
 

@@ -6,8 +6,9 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
 class BeanieEngine(context: Context) {
+    private val appContext = context.applicationContext
     private val synths = mapOf(
-        "en" to PiperSynthesizer(context.applicationContext.assets),
+        "en" to PiperSynthesizer(appContext.assets, appContext.filesDir),
         "am" to UnavailableSynthesizer("am"),
         "or" to UnavailableSynthesizer("or")
     )
